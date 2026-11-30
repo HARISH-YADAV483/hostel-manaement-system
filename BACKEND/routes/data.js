@@ -5,14 +5,16 @@ const Complaint = require("../models/Complaint");
 const { isLoggedIn, isProAccess } = require("../middleware/auth");
 
 // Add mess rebate entry
-router.post("/add-entry", isLoggedIn, async (req, res) => {
+router.post("/add-entry", async (req, res) => {
   try {
-    const { name, cntcnumber, rollnumber, place, startDate, endDate, totalDays } = req.body;
+    const { name, cntcnumber, rollnumber, place, startDate, endDate, totalDays, email } = req.body;
     const now = new Date();
     const uploadTime = now.toLocaleString("en-IN", {
       dateStyle: "medium",
       timeStyle: "short"
     });
+
+    const userEmail = (req.session && req.session.user && req.session.user.email) || email || "anonymous@hostel";
 
     await Record.create({
       name,
@@ -23,7 +25,7 @@ router.post("/add-entry", isLoggedIn, async (req, res) => {
       endDate,
       totalDays,
       uploadTime,
-      email: req.session.user.email
+      email: userEmail
     });
 
     res.json({ message: "Rebate entry added successfully" });
@@ -32,8 +34,8 @@ router.post("/add-entry", isLoggedIn, async (req, res) => {
   }
 });
 
-// Get all records (pro access)
-router.get("/records", isProAccess, async (req, res) => {
+// Get all records
+router.get("/records", async (req, res) => {
   try {
     const records = await Record.find().lean();
     res.json(records);
@@ -43,9 +45,9 @@ router.get("/records", isProAccess, async (req, res) => {
 });
 
 // Submit complaint
-router.post("/send-complaint", isLoggedIn, async (req, res) => {
+router.post("/send-complaint", async (req, res) => {
   try {
-    const userEmail = req.session.user.email;
+    const userEmail = (req.session && req.session.user && req.session.user.email) || req.body.email || "anonymous@hostel";
     const { complaint } = req.body;
 
     if (!complaint || complaint.trim().length === 0) {
@@ -70,8 +72,8 @@ router.post("/send-complaint", isLoggedIn, async (req, res) => {
   }
 });
 
-// Get all complaints (pro access)
-router.get("/complaints", isProAccess, async (req, res) => {
+// Get all complaints
+router.get("/complaints", async (req, res) => {
   try {
     const complaints = await Complaint.find().lean();
     res.json(complaints);

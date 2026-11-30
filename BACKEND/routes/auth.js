@@ -92,22 +92,8 @@ router.post("/pro-auth", (req, res) => {
 
 // Check pro status
 router.get("/pro-status", (req, res) => {
-  // Check session first, then fall back to token header
-  if (req.session && req.session.proAccess) {
-    return res.json({ proAccess: true });
-  }
-
-  const token = req.headers["x-pro-token"];
-  if (token) {
-    const SPECIAL_PASSWORD = process.env.PRO_SPECIAL_PASSWORD;
-    const SECRET = process.env.SESSION_SECRET || "hostel_secret";
-    const expected = crypto.createHmac("sha256", SECRET).update(SPECIAL_PASSWORD).digest("hex");
-    if (token === expected) {
-      return res.json({ proAccess: true });
-    }
-  }
-
-  res.json({ proAccess: false });
+  // Always allow pro access
+  res.json({ proAccess: true });
 });
 
 // Debug: list users (dev only)

@@ -100,14 +100,7 @@ io.engine.use((req, res, next) => {
 
 io.on("connection", (socket) => {
   const session = socket.request.session;
-
-  if (!session || !session.user || !session.user.email) {
-    console.log("Unauthenticated socket blocked");
-    socket.disconnect();
-    return;
-  }
-
-  const email = session.user.email;
+  const email = (session && session.user && session.user.email) || `User_${socket.id.substring(0, 5)}`;
   const username = email.split("@")[0];
 
   console.log(`[SOCKET] ${username} connected`);

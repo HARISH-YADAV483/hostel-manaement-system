@@ -44,8 +44,8 @@ router.get("/notifications", (req, res) => {
   res.json(notifications);
 });
 
-// Upload notification PDF (pro only)
-router.post("/upload-notification", isProAccess, upload.single("pdf"), (req, res) => {
+// Upload notification PDF
+router.post("/upload-notification", upload.single("pdf"), (req, res) => {
   const notifications = JSON.parse(fs.readFileSync(NOTIFICATIONS_FILE));
   notifications.unshift({
     name: req.file.originalname,
@@ -61,8 +61,8 @@ router.get("/announcements", (req, res) => {
   res.json(announcements);
 });
 
-// Upload announcement PDF (pro only)
-router.post("/upload-announcement", isProAccess, upload.single("pdf"), (req, res) => {
+// Upload announcement PDF
+router.post("/upload-announcement", upload.single("pdf"), (req, res) => {
   const announcements = JSON.parse(fs.readFileSync(ANNOUNCEMENTS_FILE));
   announcements.unshift({
     name: req.file.originalname,

@@ -12,20 +12,9 @@ function Contribute() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const proToken = localStorage.getItem('proToken');
-    const headers = proToken ? { 'x-pro-token': proToken } : {};
-
-    const checkAccess = async () => {
-      try {
-        const { data } = await API.get('/pro-status', { headers });
-        if (!data.proAccess) navigate('/pro');
-      } catch { navigate('/pro'); }
-    };
-    checkAccess();
-
-    API.get('/records', { headers }).then(res => setRecords(res.data)).catch(() => {});
-    API.get('/complaints', { headers }).then(res => setComplaints(res.data)).catch(() => {});
-  }, [navigate]);
+    API.get('/records').then(res => setRecords(res.data)).catch(() => {});
+    API.get('/complaints').then(res => setComplaints(res.data)).catch(() => {});
+  }, []);
 
   const uploadFile = async (file, endpoint) => {
     if (!file) return;
