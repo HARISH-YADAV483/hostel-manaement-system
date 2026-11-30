@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { BACKEND_URL } from '../api';
 
 function Chatroom() {
   const [messages, setMessages] = useState([]);
@@ -10,7 +11,7 @@ function Chatroom() {
   const messagesRef = useRef(null);
 
   useEffect(() => {
-    socketRef.current = io('/', { withCredentials: true });
+    socketRef.current = io(BACKEND_URL || '/', { withCredentials: true });
 
     socketRef.current.on('chat-message', (data) => {
       setMessages(prev => [...prev, { type: 'user', text: `[${data.time}] ${data.user}: ${data.message}` }]);

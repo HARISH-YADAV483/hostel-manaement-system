@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Popup from '../components/Popup';
-import API from '../api';
+import API, { BACKEND_URL } from '../api';
 
 function Home() {
   const [searchParams] = useSearchParams();
@@ -109,7 +109,7 @@ function Home() {
           <div className="beech" style={{ padding: '10px', maxHeight: '200px', overflow: 'auto' }}>
             <ul>
               {announcements.length > 0 ? announcements.map((a, i) => (
-                <li key={i}><a href={a.url} target="_blank" rel="noreferrer">{a.name}</a></li>
+                <li key={i}><a href={`${BACKEND_URL}${a.url}`} target="_blank" rel="noreferrer">{a.name}</a></li>
               )) : <li>No announcements yet</li>}
             </ul>
           </div>
@@ -120,7 +120,7 @@ function Home() {
           <div className="beech" style={{ padding: '10px', maxHeight: '200px', overflow: 'auto' }}>
             <ul>
               {notifications.length > 0 ? notifications.map((n, i) => (
-                <li key={i}><a href={n.url} target="_blank" rel="noreferrer">{n.name}</a></li>
+                <li key={i}><a href={`${BACKEND_URL}${n.url}`} target="_blank" rel="noreferrer">{n.name}</a></li>
               )) : <li>No notifications yet</li>}
             </ul>
           </div>
