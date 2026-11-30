@@ -10,7 +10,11 @@ function Pro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await API.post('/pro-auth', { specialPassword: password });
+      const { data } = await API.post('/pro-auth', { specialPassword: password });
+      // Store pro token for cross-origin session fallback
+      if (data.proToken) {
+        localStorage.setItem('proToken', data.proToken);
+      }
       navigate('/contribute');
     } catch (err) {
       setError(err.response?.data?.error || 'Invalid password');

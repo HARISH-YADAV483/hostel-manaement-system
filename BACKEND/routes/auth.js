@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const User = require("../models/User");
 
 // Register
@@ -73,6 +74,7 @@ router.get("/auth-status", (req, res) => {
 router.post("/pro-auth", (req, res) => {
   const { specialPassword } = req.body;
   const SPECIAL_PASSWORD = process.env.PRO_SPECIAL_PASSWORD;
+  const SECRET = process.env.SESSION_SECRET || "hostel_secret";
 
   if (!SPECIAL_PASSWORD) {
     return res.status(500).json({ error: "Server misconfiguration" });
@@ -80,7 +82,9 @@ router.post("/pro-auth", (req, res) => {
 
   if (specialPassword === SPECIAL_PASSWORD) {
     req.session.proAccess = true;
-    return res.json({ message: "Pro access granted" });
+    // Generate a token so pro access works even without cookies
+    const proToken = crypto.createHmac("sha256", SECRET).update(SPECIAL_PASSWORD).digest("hex");
+    return res.json({ message: "Pro access granted", proToken });
   } else {
     return res.status(401).json({ error: "Invalid password" });
   }
@@ -88,7 +92,22 @@ router.post("/pro-auth", (req, res) => {
 
 // Check pro status
 router.get("/pro-status", (req, res) => {
-  res.json({ proAccess: !!(req.session && req.session.proAccess) });
+  // Check session first, then fall back to token header
+  if (req.session && req.session.proAccess) {
+    return res.json({ proAccess: true });
+  }
+
+  const token = req.headers["x-pro-token"];
+  if (token) {
+    const SPECIAL_PASSWORD = process.env.PRO_SPECIAL_PASSWORD;
+    const SECRET = process.env.SESSION_SECRET || "hostel_secret";
+    const expected = crypto.createHmac("sha256", SECRET).update(SPECIAL_PASSWORD).digest("hex");
+    if (token === expected) {
+      return res.json({ proAccess: true });
+    }
+  }
+
+  res.json({ proAccess: false });
 });
 
 // Debug: list users (dev only)

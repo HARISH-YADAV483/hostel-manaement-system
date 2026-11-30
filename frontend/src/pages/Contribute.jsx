@@ -12,24 +12,28 @@ function Contribute() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const proToken = localStorage.getItem('proToken');
+    const headers = proToken ? { 'x-pro-token': proToken } : {};
+
     const checkAccess = async () => {
       try {
-        const { data } = await API.get('/pro-status');
+        const { data } = await API.get('/pro-status', { headers });
         if (!data.proAccess) navigate('/pro');
       } catch { navigate('/pro'); }
     };
     checkAccess();
 
-    API.get('/records').then(res => setRecords(res.data)).catch(() => {});
-    API.get('/complaints').then(res => setComplaints(res.data)).catch(() => {});
+    API.get('/records', { headers }).then(res => setRecords(res.data)).catch(() => {});
+    API.get('/complaints', { headers }).then(res => setComplaints(res.data)).catch(() => {});
   }, [navigate]);
 
   const uploadFile = async (file, endpoint) => {
     if (!file) return;
     const formData = new FormData();
     formData.append('pdf', file);
+    const proToken = localStorage.getItem('proToken');
     try {
-      await API.post(endpoint, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await API.post(endpoint, formData, { headers: { 'Content-Type': 'multipart/form-data', ...(proToken && { 'x-pro-token': proToken }) } });
       alert('Uploaded successfully!');
     } catch { alert('Upload failed'); }
   };
