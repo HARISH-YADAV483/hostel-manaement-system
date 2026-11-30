@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const http = require("http");
 const { Server } = require("socket.io");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
@@ -36,13 +37,20 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Session
+const isProduction = process.env.NODE_ENV === "production";
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || "hostel_secret",
   resave: false,
   saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: process.env.MONGODB_URI,
+    collectionName: "sessions",
+    ttl: 24 * 60 * 60, // 1 day
+  }),
   cookie: {
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: isProduction,
+    httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
     maxAge: 24 * 60 * 60 * 1000
   }
 });
